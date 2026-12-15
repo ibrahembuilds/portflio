@@ -2,7 +2,8 @@
 #
 # Everything on the marketing site is open. The Systems Teardown assessment at
 # /audit/ is an interactive tool rather than a document, so it is excluded — the
-# page that should rank for it is https://ibrahemahmed.com/services.
+# page that should rank for it is the homepage, https://ibrahemahmed.com/
+# (its services section; /services only redirects there).
 
 User-agent: *
 Allow: /
