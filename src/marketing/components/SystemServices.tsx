@@ -8,16 +8,16 @@ const LABELS = {
     title: "Or start from a system that already runs.",
     forYouIf: "For you if",
     deliverables: "What you get",
-    caseStudy: "See how it works",
+    caseStudy: (system: string) => `See how ${system} works`,
   },
   ar: {
     eyebrow: "أنظمة جاهزة",
     title: "أو ابدأ من نظام يعمل بالفعل.",
     forYouIf: "مناسبة لك إن كنت",
     deliverables: "ما الذي تحصل عليه",
-    caseStudy: "شاهد كيف يعمل",
+    caseStudy: (system: string) => `شاهد كيف يعمل ${system}`,
   },
-} as const;
+};
 
 type Props = {
   intro: string;
@@ -57,15 +57,17 @@ export const SystemServices = ({ intro, services, rtl = false }: Props) => {
               style={{ "--reveal-delay": `${index * 0.05}s` } as React.CSSProperties}
             >
               {cover && (
+                // Kept out of the tab order (the button below is the keyboard
+                // route), but named by the screenshot's caption so crawlers and
+                // screen readers get real anchor text for the case study.
                 <a
                   href={workPath(service.slug, locale)}
                   className="block aspect-[16/9] overflow-hidden border-b border-border bg-[var(--background)]"
                   tabIndex={-1}
-                  aria-hidden="true"
                 >
                   <img
                     src={cover.file}
-                    alt=""
+                    alt={cover[locale]}
                     width={cover.width}
                     height={cover.height}
                     loading="lazy"
@@ -113,7 +115,7 @@ export const SystemServices = ({ intro, services, rtl = false }: Props) => {
 
                 <div className="mt-auto pt-7">
                   <a href={workPath(service.slug, locale)} className="btn btn-secondary">
-                    {t.caseStudy}
+                    {t.caseStudy(service.system)}
                     <Arrow size={16} aria-hidden="true" />
                   </a>
                 </div>

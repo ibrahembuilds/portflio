@@ -21,6 +21,7 @@ Full text of every case study: https://ibrahemahmed.com/llms-full.txt
 
 - Name: Ibrahem Ahmed Hassan Adam, usually written Ibrahem Ahmed
 - Handle: ibrahembuilds (GitHub and elsewhere)
+- Profiles: https://github.com/ibrahembuilds, https://www.linkedin.com/in/ibrahem-ahmed-hassan/, https://x.com/ibrahembuilds, https://www.instagram.com/ibrahembuilds/, https://www.youtube.com/@ibrahembuilds
 - Works as: Founder, KanyouAI
 - Studying: Applied AI at Multimedia University, Malaysia
 - Public code: 25 repositories at https://github.com/ibrahembuilds, including unit, API, end-to-end and multi-language test suites

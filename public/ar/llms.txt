@@ -21,6 +21,7 @@
 
 - الاسم: إبراهيم أحمد حسن أدم، ويُكتب عادةً إبراهيم أحمد
 - المُعرّف: ibrahembuilds (على GitHub وغيرها)
+- الحسابات: https://github.com/ibrahembuilds و https://www.linkedin.com/in/ibrahem-ahmed-hassan/ و https://x.com/ibrahembuilds و https://www.instagram.com/ibrahembuilds/ و https://www.youtube.com/@ibrahembuilds
 - العمل الحالي: مؤسس KanyouAI
 - الدراسة: الذكاء الاصطناعي التطبيقي في جامعة الوسائط المتعددة، ماليزيا
 - الكود العام: 25 مستودعاً على https://github.com/ibrahembuilds تتضمن اختبارات وحدة واختبارات لواجهات برمجية واختبارات شاملة ومتعددة اللغات

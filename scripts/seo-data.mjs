@@ -37,7 +37,7 @@ const SITE_ID = `${SITE}/#website`;
 export const PAGES = {
   "/": {
     path: "/",
-    title: "Ibrahem Ahmed — Technical Partner for Small Businesses Without a CTO",
+    title: "Ibrahem Ahmed — Custom CRMs and Automation for Small Businesses",
     description:
       "I plan, build and run custom CRMs, client portals, workflow automation and internal tools for 5–50 person businesses with no CTO and no engineers of their own. Start with a Systems Teardown.",
     ogTitle: "The technical partner you don't have on staff.",
@@ -81,7 +81,7 @@ export const PAGES = {
     path: "/ar/",
     locale: "ar",
     pairedWith: "/",
-    title: "إبراهيم أحمد — الشريك التقني للشركات الصغيرة بلا CTO",
+    title: "إبراهيم أحمد — أنظمة CRM مخصصة وبوابات عملاء وأتمتة للشركات الصغيرة",
     description:
       "أخطط وأبني وأدير أنظمة CRM مخصصة وبوابات عملاء وأتمتة لسير العمل وأدوات تشغيل داخلية للشركات التي يعمل فيها من 5 إلى 50 شخصاً وليس لديها CTO ولا مهندسون داخليون. ابدأ بتفكيك الأنظمة.",
     ogTitle: "الشريك التقني الذي تفتقده شركتك.",
@@ -105,6 +105,57 @@ export const PAGES = {
   },
 };
 
+/**
+ * Search titles and descriptions for the case studies that answer a buyer's
+ * search. The page copy stays in work.json; these only change what a search
+ * result shows. Each phrase is chosen from what ranks for that search today
+ * and must stay true to the page it describes: nothing here may claim more
+ * than the case study itself says. Slugs without an entry keep the default
+ * "<name>: <kind> | Ibrahem Ahmed" title and the summary as description.
+ */
+const SEARCH_COPY = {
+  homing: {
+    en: {
+      title: "Homing: Self-Hosted Cold Email Outreach Server (Open Source) | Ibrahem Ahmed",
+      description:
+        "An open-source email server with cold outreach built in: upload leads, AI writes each email, follow-ups go out in the same thread, and replies land in one inbox.",
+    },
+    ar: { title: "Homing: خادم بريد للتواصل مع العملاء المحتملين تستضيفه بنفسك، مفتوح المصدر | إبراهيم أحمد" },
+  },
+  "dm-ai-chat": {
+    en: {
+      title: "DM AI Chat: AI Chat Agent That Qualifies Leads and Books Calls | Ibrahem Ahmed",
+      description:
+        "AI agents in your website chat that answer from your business information, ask qualifying questions and book calls. Open source under MIT and self-hosted.",
+    },
+    ar: { title: "DM AI Chat: وكيل محادثة بالذكاء الاصطناعي يؤهّل العملاء ويحجز المكالمات | إبراهيم أحمد" },
+  },
+  agencyos: {
+    en: {
+      title: "AgencyOS: CRM and Project Workspace for Small Agencies | Ibrahem Ahmed",
+      description:
+        "One private workspace for an agency owner: leads, clients, projects, tasks, proposals and basic invoices, on a Supabase project you own. Source on GitHub.",
+    },
+    ar: { title: "AgencyOS: نظام لإدارة العملاء والمشاريع للوكالات الصغيرة | إبراهيم أحمد" },
+  },
+  "training-crm": {
+    en: {
+      title: "Custom CRM for a Training Academy: Events, Registrations and Email | Ibrahem Ahmed",
+      description:
+        "A custom events and marketing CRM built for a training academy: registration forms, contacts, tracked email campaigns and Meta lead forms, in Arabic and English.",
+    },
+    ar: { title: "نظام CRM مخصص لأكاديمية تدريب: الفعاليات والتسجيل والبريد | إبراهيم أحمد" },
+  },
+  "consulting-os": {
+    en: {
+      title: "Custom CRM and Client Portal for a Consulting Firm | Ibrahem Ahmed",
+      description:
+        "A custom system built for a management consulting firm: pipeline, client health, projects, invoices, booking, a client portal and an AI assistant, in Arabic and English.",
+    },
+    ar: { title: "نظام CRM وبوابة عملاء مخصصة لشركة استشارات | إبراهيم أحمد" },
+  },
+};
+
 const workImages = (work, locale) => work.images.map((image) => ({ loc: `${SITE}${image.file}`, caption: image[locale] }));
 
 for (const work of WORK) {
@@ -112,8 +163,8 @@ for (const work of WORK) {
   const ar = `/ar/work/${work.slug}/`;
   PAGES[en] = {
     path: en,
-    title: `${work.name}: ${work.en.kind} | Ibrahem Ahmed`,
-    description: work.en.summary,
+    title: SEARCH_COPY[work.slug]?.en?.title ?? `${work.name}: ${work.en.kind} | Ibrahem Ahmed`,
+    description: SEARCH_COPY[work.slug]?.en?.description ?? work.en.summary,
     ogTitle: `${work.name}: ${work.en.kind}`,
     ogType: "website",
     changefreq: "monthly",
@@ -125,8 +176,8 @@ for (const work of WORK) {
     path: ar,
     locale: "ar",
     pairedWith: en,
-    title: `${work.name}: ${work.ar.kind} | إبراهيم أحمد`,
-    description: work.ar.summary,
+    title: SEARCH_COPY[work.slug]?.ar?.title ?? `${work.name}: ${work.ar.kind} | إبراهيم أحمد`,
+    description: SEARCH_COPY[work.slug]?.ar?.description ?? work.ar.summary,
     ogTitle: `${work.name}: ${work.ar.kind}`,
     ogType: "website",
     changefreq: "monthly",
@@ -281,9 +332,17 @@ const personNode = (locale) => ({
     caption: photo[locale].caption,
     inLanguage: locale,
   })),
-  sameAs: ["https://github.com/ibrahembuilds", "https://www.linkedin.com/in/ibrahem-ahmed-hassan/"],
+  sameAs: [
+    "https://github.com/ibrahembuilds",
+    "https://www.linkedin.com/in/ibrahem-ahmed-hassan/",
+    "https://x.com/ibrahembuilds",
+    "https://www.instagram.com/ibrahembuilds/",
+    "https://www.youtube.com/@ibrahembuilds",
+  ],
   worksFor: { "@type": "Organization", name: "KanyouAI" },
-  alumniOf: {
+  // Still studying there, so a university affiliation rather than alumniOf,
+  // which states he has graduated.
+  affiliation: {
     "@type": "CollegeOrUniversity",
     name: "Multimedia University",
     address: { "@type": "PostalAddress", addressCountry: "MY" },
