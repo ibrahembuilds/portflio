@@ -154,6 +154,14 @@ const SEARCH_COPY = {
     },
     ar: { title: "نظام CRM وبوابة عملاء مخصصة لشركة استشارات | إبراهيم أحمد" },
   },
+  "ai-web-builder": {
+    en: {
+      title: "AI HTML Website Builder: Generate Pages You Edit and Export (Open Source) | Ibrahem Ahmed",
+      description:
+        "Describe a website in plain words and get an HTML, CSS and JavaScript page you edit in a live playground and export as a ZIP of plain files. Open source under MIT.",
+    },
+    ar: { title: "AI Web Builder: مولّد مواقع HTML بالذكاء الاصطناعي تعدّل كوده وتنزّله، مفتوح المصدر | إبراهيم أحمد" },
+  },
 };
 
 const workImages = (work, locale) => work.images.map((image) => ({ loc: `${SITE}${image.file}`, caption: image[locale] }));
