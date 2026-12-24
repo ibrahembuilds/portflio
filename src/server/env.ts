@@ -75,8 +75,13 @@ export const env = {
   get turnstileSecret() {
     return read("TURNSTILE_SECRET_KEY");
   },
+  get turnstileSiteKey() {
+    return read("TURNSTILE_SITE_KEY");
+  },
+  /** Both halves are required. A secret with no site key would reject every
+   *  visitor, because the page would have no widget to get a token from. */
   get hasTurnstile() {
-    return this.turnstileSecret.length > 0;
+    return this.turnstileSecret.length > 0 && this.turnstileSiteKey.length > 0;
   },
 
   /* Admin ---------------------------------------------------------------- */
@@ -101,6 +106,10 @@ export const env = {
   },
   get auditSiteUrl() {
     return read("TEARDOWN_PUBLIC_AUDIT_URL") || "https://ibrahemahmed.com/audit";
+  },
+  /** True on Vercel, where instances do not share memory. */
+  get isServerless() {
+    return read("VERCEL") !== "" || read("VERCEL_ENV") !== "";
   },
   get isProduction() {
     return read("VERCEL_ENV") === "production" || read("NODE_ENV") === "production";

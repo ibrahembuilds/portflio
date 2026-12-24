@@ -1,4 +1,4 @@
-import { ArrowRight, Download, Linkedin, Mail } from "lucide-react";
+import { ArrowRight, Download, Linkedin, Mail, Printer } from "lucide-react";
 import { buildInvestmentSection } from "../../config/investment";
 import { CONTACT_EMAIL, LINKEDIN_URL, OWNER, SITE_URL } from "../../config/site";
 import type { SystemsReport } from "../../server/report/schema";
@@ -100,11 +100,16 @@ const Report = ({
         </p>
 
         <div className="no-print mt-7 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          {pdfHref && (
+          {pdfHref ? (
             <a href={pdfHref} className="btn btn-secondary" download>
               <Download size={16} aria-hidden="true" />
               Download PDF
             </a>
+          ) : (
+            <button type="button" onClick={() => window.print()} className="btn btn-secondary">
+              <Printer size={16} aria-hidden="true" />
+              Print or save as PDF
+            </button>
           )}
           {nextAction.kind === "book" && (
             <a
