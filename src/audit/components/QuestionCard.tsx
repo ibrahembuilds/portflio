@@ -30,7 +30,12 @@ const QuestionCard = ({ question, value, error, otherValue, onChange, onOtherCha
   // Move focus to the first control whenever the question changes, so a
   // keyboard user is never left with focus on the previous screen's button.
   useEffect(() => {
-    const timer = window.setTimeout(() => firstControl.current?.focus({ preventScroll: true }), 40);
+    const timer = window.setTimeout(() => {
+      // Never take the cursor from someone who has already moved into a field.
+      if (!document.activeElement?.matches("input, textarea, select")) {
+        firstControl.current?.focus({ preventScroll: true });
+      }
+    }, 40);
     return () => window.clearTimeout(timer);
   }, [question.id]);
 

@@ -43,7 +43,11 @@ const EmailCapture = ({
   const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => nameRef.current?.focus({ preventScroll: true }), 40);
+    const timer = window.setTimeout(() => {
+      // Never take the cursor from someone who has already moved into the form.
+      const input = nameRef.current;
+      if (input && !input.form?.contains(document.activeElement)) input.focus({ preventScroll: true });
+    }, 40);
     return () => window.clearTimeout(timer);
   }, []);
 
