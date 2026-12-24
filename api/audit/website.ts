@@ -1,4 +1,4 @@
-import { env } from "../../src/server/env";
+import { env } from "../../src/server/env.js";
 import {
   enforceRateLimit,
   readJsonBody,
@@ -8,9 +8,9 @@ import {
   HttpError,
   type ApiRequest,
   type ApiResponse,
-} from "../../src/server/http";
-import { fetchWebsiteContext } from "../../src/server/website/fetchContext";
-import { websiteLookupSchema } from "../../src/server/validation";
+} from "../../src/server/http.js";
+import { fetchWebsiteContext } from "../../src/server/website/fetchContext.js";
+import { websiteLookupSchema } from "../../src/server/validation.js";
 
 /**
  * POST /api/audit/website

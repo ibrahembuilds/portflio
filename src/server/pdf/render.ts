@@ -1,7 +1,7 @@
 import PDFDocument from "pdfkit";
-import { LINKEDIN_URL, OWNER, SITE_URL } from "../../config/site";
-import { buildInvestmentSection } from "../../config/investment";
-import { PRIORITY_LABEL, PRIORITY_ORDER, type SystemsReport } from "../report/schema";
+import { LINKEDIN_URL, OWNER, SITE_URL } from "../../config/site.js";
+import { buildInvestmentSection } from "../../config/investment.js";
+import { PRIORITY_LABEL, PRIORITY_ORDER, type SystemsReport } from "../report/schema.js";
 
 /**
  * Server-side PDF rendering.

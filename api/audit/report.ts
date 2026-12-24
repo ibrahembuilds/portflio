@@ -5,9 +5,9 @@ import {
   HttpError,
   type ApiRequest,
   type ApiResponse,
-} from "../../src/server/http";
-import { getLeadStore } from "../../src/server/store";
-import { buildNextAction } from "../../src/server/submitLead";
+} from "../../src/server/http.js";
+import { getLeadStore } from "../../src/server/store/index.js";
+import { buildNextAction } from "../../src/server/submitLead.js";
 
 /**
  * GET /api/audit/report?id=<lead id>&t=<access token>

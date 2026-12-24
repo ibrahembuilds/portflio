@@ -1,5 +1,5 @@
-import { INVESTMENT_BANDS, PRICE_DRIVERS, PRICING_PROMISE, type DeliveryPath } from "./site";
-import { SERVICES } from "./content";
+import { INVESTMENT_BANDS, PRICE_DRIVERS, PRICING_PROMISE, type DeliveryPath } from "./site.js";
+import { SERVICES } from "./content.js";
 
 /**
  * The "What this would cost" section.

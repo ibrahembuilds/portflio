@@ -7,20 +7,20 @@ import {
   ROLES,
   VALUE_BANDS,
   WEEKLY_FREQUENCY,
-} from "../config/assessment";
-import { env } from "./env";
-import { getEmailProvider, type EmailProvider } from "./email/provider";
-import { leadNotificationEmail, reportEmail } from "./email/messages";
-import { newAccessToken, reportUrlFor } from "./http";
-import { pdfFilename, renderReportPdf } from "./pdf/render";
-import { assessFit, assessReadiness, type FitStatus, type Readiness } from "./qualification";
-import { generateReport, type ReportStatus } from "./report/generate";
-import { toolLabels } from "./report/heuristics";
-import type { SystemsReport } from "./report/schema";
-import { getLeadStore } from "./store";
-import type { LeadStore } from "./store/types";
-import type { WebsiteContext } from "./website/fetchContext";
-import type { LeadSubmission } from "./validation";
+} from "../config/assessment.js";
+import { env } from "./env.js";
+import { getEmailProvider, type EmailProvider } from "./email/provider.js";
+import { leadNotificationEmail, reportEmail } from "./email/messages.js";
+import { newAccessToken, reportUrlFor } from "./http.js";
+import { pdfFilename, renderReportPdf } from "./pdf/render.js";
+import { assessFit, assessReadiness, type FitStatus, type Readiness } from "./qualification.js";
+import { generateReport, type ReportStatus } from "./report/generate.js";
+import { toolLabels } from "./report/heuristics.js";
+import type { SystemsReport } from "./report/schema.js";
+import { getLeadStore } from "./store/index.js";
+import type { LeadStore } from "./store/types.js";
+import type { WebsiteContext } from "./website/fetchContext.js";
+import type { LeadSubmission } from "./validation.js";
 
 /**
  * The submit pipeline, kept out of the HTTP handler so each failure mode can be

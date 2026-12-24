@@ -1,7 +1,7 @@
-import { env } from "../env";
-import type { FitStatus, Readiness } from "../qualification";
-import type { SystemsReport } from "../report/schema";
-import type { EmailMessage } from "./provider";
+import { env } from "../env.js";
+import type { FitStatus, Readiness } from "../qualification.js";
+import type { SystemsReport } from "../report/schema.js";
+import type { EmailMessage } from "./provider.js";
 
 /**
  * The email is deliberately short. The report is the value — the message just

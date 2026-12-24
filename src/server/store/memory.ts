@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { AnalyticsEvent, LeadRecord, LeadStore, LeadUpdate, NewLead } from "./types";
+import type { AnalyticsEvent, LeadRecord, LeadStore, LeadUpdate, NewLead } from "./types.js";
 
 /**
  * Process-local store. Used by tests and by local development so the whole

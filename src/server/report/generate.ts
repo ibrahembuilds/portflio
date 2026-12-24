@@ -1,10 +1,10 @@
-import { countryLabel, EMPLOYEE_RANGES, optionLabel, ROLES, VALUE_BANDS, WEEKLY_FREQUENCY } from "../../config/assessment";
-import type { WebsiteContext } from "../website/fetchContext";
-import { env } from "../env";
-import type { AssessmentAnswers } from "../validation";
-import { getLlmProvider, type ChatMessage, type LlmProvider } from "../llm/provider";
-import { buildFallbackReport, likelyDeliveryPath, toolLabels } from "./heuristics";
-import { findBannedPhrases, findUnsupportedNumbers, systemsReportSchema, type SystemsReport } from "./schema";
+import { countryLabel, EMPLOYEE_RANGES, optionLabel, ROLES, VALUE_BANDS, WEEKLY_FREQUENCY } from "../../config/assessment.js";
+import type { WebsiteContext } from "../website/fetchContext.js";
+import { env } from "../env.js";
+import type { AssessmentAnswers } from "../validation.js";
+import { getLlmProvider, type ChatMessage, type LlmProvider } from "../llm/provider.js";
+import { buildFallbackReport, likelyDeliveryPath, toolLabels } from "./heuristics.js";
+import { findBannedPhrases, findUnsupportedNumbers, systemsReportSchema, type SystemsReport } from "./schema.js";
 
 export type ReportStatus =
   | "generated"

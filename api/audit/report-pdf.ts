@@ -1,13 +1,13 @@
-import { env } from "../../src/server/env";
+import { env } from "../../src/server/env.js";
 import {
   requireMethod,
   sendError,
   HttpError,
   type ApiRequest,
   type ApiResponse,
-} from "../../src/server/http";
-import { pdfFilename, renderReportPdf } from "../../src/server/pdf/render";
-import { getLeadStore } from "../../src/server/store";
+} from "../../src/server/http.js";
+import { pdfFilename, renderReportPdf } from "../../src/server/pdf/render.js";
+import { getLeadStore } from "../../src/server/store/index.js";
 
 /**
  * GET /api/audit/report-pdf?id=<lead id>&t=<access token>

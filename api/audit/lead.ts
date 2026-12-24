@@ -1,4 +1,4 @@
-import { env } from "../../src/server/env";
+import { env } from "../../src/server/env.js";
 import {
   clientIp,
   enforceRateLimit,
@@ -9,11 +9,11 @@ import {
   HttpError,
   type ApiRequest,
   type ApiResponse,
-} from "../../src/server/http";
-import { submitLead } from "../../src/server/submitLead";
-import { verifyTurnstile } from "../../src/server/turnstile";
-import { leadSubmissionSchema, toFieldErrors } from "../../src/server/validation";
-import type { WebsiteContext } from "../../src/server/website/fetchContext";
+} from "../../src/server/http.js";
+import { submitLead } from "../../src/server/submitLead.js";
+import { verifyTurnstile } from "../../src/server/turnstile.js";
+import { leadSubmissionSchema, toFieldErrors } from "../../src/server/validation.js";
+import type { WebsiteContext } from "../../src/server/website/fetchContext.js";
 
 /**
  * POST /api/audit/lead

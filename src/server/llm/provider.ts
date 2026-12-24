@@ -1,4 +1,4 @@
-import { env } from "../env";
+import { env } from "../env.js";
 
 /**
  * Minimal provider interface. The report generator depends on this, never on a

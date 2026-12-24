@@ -1,4 +1,4 @@
-import { env } from "../env";
+import { env } from "../env.js";
 
 /**
  * Email provider interface. The concrete provider is chosen from environment

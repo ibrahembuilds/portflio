@@ -7,7 +7,7 @@ import {
   ROLES,
   VALUE_BANDS,
   WEEKLY_FREQUENCY,
-} from "../config/assessment";
+} from "../config/assessment.js";
 
 /**
  * Server-side validation. The client validates too, for a better experience,

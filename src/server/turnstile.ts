@@ -1,4 +1,4 @@
-import { env } from "./env";
+import { env } from "./env.js";
 
 /**
  * Cloudflare Turnstile verification. Optional: when no secret is configured the

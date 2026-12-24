@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless";
-import { env } from "../env";
-import type { AnalyticsEvent, LeadRecord, LeadStore, LeadUpdate, NewLead } from "./types";
+import { env } from "../env.js";
+import type { AnalyticsEvent, LeadRecord, LeadStore, LeadUpdate, NewLead } from "./types.js";
 
 /**
  * Vercel Postgres (Neon) store, over the driver's HTTP endpoint so a serverless

@@ -1,5 +1,5 @@
-import { env } from "../../src/server/env";
-import { requireMethod, sendJson, type ApiRequest, type ApiResponse } from "../../src/server/http";
+import { env } from "../../src/server/env.js";
+import { requireMethod, sendJson, type ApiRequest, type ApiResponse } from "../../src/server/http.js";
 
 /**
  * GET /api/audit/config

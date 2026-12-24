@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { env } from "./env";
-import { getLeadStore } from "./store";
+import { env } from "./env.js";
+import { getLeadStore } from "./store/index.js";
 
 /**
  * Request and response helpers written against Node's own IncomingMessage and

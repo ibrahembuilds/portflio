@@ -1,8 +1,8 @@
-import type { FitStatus } from "../qualification";
-import type { ReportStatus } from "../report/generate";
-import type { SystemsReport } from "../report/schema";
-import type { WebsiteContext } from "../website/fetchContext";
-import type { AssessmentAnswers, Attribution } from "../validation";
+import type { FitStatus } from "../qualification.js";
+import type { ReportStatus } from "../report/generate.js";
+import type { SystemsReport } from "../report/schema.js";
+import type { WebsiteContext } from "../website/fetchContext.js";
+import type { AssessmentAnswers, Attribution } from "../validation.js";
 
 export type EmailStatus = "pending" | "sent" | "failed" | "not_configured";
 
