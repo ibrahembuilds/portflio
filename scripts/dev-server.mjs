@@ -60,9 +60,10 @@ const sendFile = (res, filePath) => {
 };
 
 const notFound = (res) => {
+  // Vercel serves 404.html from the output directory for unknown paths.
   res.statusCode = 404;
-  res.setHeader("content-type", "text/plain; charset=utf-8");
-  res.end("Not found");
+  res.setHeader("content-type", "text/html; charset=utf-8");
+  res.end(readFileSync(path.join(dist, "404.html")));
 };
 
 /** Resolves a request path to a file inside dist/, refusing anything that
@@ -80,7 +81,13 @@ const resolveStatic = (pathname) => {
   return null;
 };
 
+// The site-wide response headers from vercel.json, so the browser tests run
+// under the same content security policy as production.
+const { headers } = JSON.parse(readFileSync(path.join(root, "vercel.json"), "utf8"));
+const siteHeaders = headers.find((rule) => rule.source === "/(.*)").headers;
+
 const server = http.createServer(async (req, res) => {
+  for (const { key, value } of siteHeaders) res.setHeader(key, value);
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
 
   if (url.pathname.startsWith("/api/")) {
