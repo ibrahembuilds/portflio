@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -10,9 +11,28 @@ type Redirect = {
 
 const config = JSON.parse(readFileSync(path.join(__dirname, "..", "vercel.json"), "utf8")) as {
   redirects: Redirect[];
+  headers: { source: string; headers: { key: string; value: string }[] }[];
 };
 
 const hostOf = (redirect: Redirect) => redirect.has?.find((condition) => condition.type === "host")?.value;
+
+describe("content security policy", () => {
+  const policy = (config.headers.find((rule) => rule.source === "/(.*)")?.headers ?? []).find(
+    (header) => header.key === "Content-Security-Policy",
+  )?.value;
+
+  // Editing an inline script changes its hash, and the browser then refuses to
+  // run it: the page still renders, so nothing else would notice.
+  it.each(["index.html", "audit/index.html", "admin/index.html"])("allows every inline script in %s", (file) => {
+    const html = readFileSync(path.join(__dirname, "..", file), "utf8");
+    const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+
+    for (const body of inline) {
+      const hash = createHash("sha256").update(body).digest("base64");
+      expect(policy, `add 'sha256-${hash}' to script-src`).toContain(`'sha256-${hash}'`);
+    }
+  });
+});
 
 describe("vercel.json redirects", () => {
   // Vercel compiles "/:path*" to a pattern that needs at least one segment, so

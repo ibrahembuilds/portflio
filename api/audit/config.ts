@@ -1,5 +1,5 @@
-import { env } from "../../src/server/env";
-import { requireMethod, sendJson, type ApiRequest, type ApiResponse } from "../../src/server/http";
+import { env } from "../../src/server/env.js";
+import { requireMethod, sendJson, type ApiRequest, type ApiResponse } from "../../src/server/http.js";
 
 /**
  * GET /api/audit/config
@@ -13,7 +13,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   sendJson(res, 200, {
     booking_configured: env.bookingUrl.length > 0,
-    turnstile_site_key: (process.env.TURNSTILE_SITE_KEY ?? "").trim(),
+    turnstile_site_key: env.hasTurnstile ? env.turnstileSiteKey : "",
     contact_email: "hello@ibrahemahmed.com",
     site_url: env.publicSiteUrl,
   });

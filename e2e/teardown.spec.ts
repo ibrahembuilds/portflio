@@ -395,6 +395,84 @@ test.describe("Systems Teardown", () => {
     expect([401, 503]).toContain(response.status());
   });
 
+  test("does not promise a follow-up when the enquiry reached nobody", async ({ page }) => {
+    // The E2E server has no database and no email provider.
+    await completeAssessment(page);
+    await submitEmail(page);
+
+    await expect(page.getByText("answers didn't reach me")).toBeVisible();
+    await expect(page.getByText("I'll follow up by hand")).toHaveCount(0);
+  });
+
+  test("opening a report link leaves a saved draft alone", async ({ page }) => {
+    await completeAssessment(page);
+    await submitEmail(page);
+    const pdfHref = await page.getByRole("link", { name: "Download PDF" }).getAttribute("href");
+    const params = new URL(pdfHref!, "http://localhost").searchParams;
+
+    const draft = JSON.stringify({
+      version: 2,
+      sessionId: "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+      stage: "questions",
+      index: 1,
+      answers: { company_name: "My own draft" },
+      startedAt: new Date().toISOString(),
+    });
+    await page.evaluate((value) => localStorage.setItem("systems-teardown/v2", value), draft);
+
+    await page.goto(`/audit/?report=${params.get("id")}&t=${params.get("t")}`);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Systems Report");
+
+    expect(await page.evaluate(() => localStorage.getItem("systems-teardown/v2"))).toBe(draft);
+  });
+
+  test("a dropped connection does not erase the way back to a saved report", async ({ page }) => {
+    await completeAssessment(page);
+    await submitEmail(page);
+
+    await page.route("**/api/audit/report?*", (route) => route.abort());
+    await page.reload();
+    await expect(page.getByText("I couldn't load your saved report just now.")).toBeVisible();
+
+    await page.unroute("**/api/audit/report?*");
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Systems Report");
+  });
+
+  test("sends the bot-check token when protection is switched on", async ({ page }) => {
+    await page.route("**/api/audit/config", (route) =>
+      route.fulfill({ json: { booking_configured: true, turnstile_site_key: "test-site-key" } }),
+    );
+    await page.route("https://challenges.cloudflare.com/**", (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: `window.turnstile = { render: (_el, o) => { setTimeout(() => o.callback("stub-token"), 0); return "w1"; }, remove: () => {} };`,
+      }),
+    );
+    await completeAssessment(page);
+
+    const sent = page.waitForRequest("**/api/audit/lead");
+    await submitEmail(page);
+
+    expect((await sent).postDataJSON().turnstile_token).toBe("stub-token");
+  });
+
+  test("starting the funnel is counted under the same session as the rest of it", async ({ page }) => {
+    const events: { event: string; session_id: string }[] = [];
+    await page.addInitScript(() => {
+      // Route the beacon through fetch so the test can read the body.
+      Object.defineProperty(navigator, "sendBeacon", { value: undefined });
+    });
+    page.on("request", (request) => {
+      if (request.url().includes("/api/audit/event")) events.push(request.postDataJSON());
+    });
+
+    await completeAssessment(page);
+
+    await expect.poll(() => events.map((entry) => entry.event)).toContain("audit_completed");
+    expect(new Set(events.map((entry) => entry.session_id)).size).toBe(1);
+  });
+
   test("the assessment works on a phone without sideways scroll", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto("/audit/");

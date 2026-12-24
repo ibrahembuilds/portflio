@@ -1,13 +1,13 @@
-import { env } from "../../src/server/env";
+import { env } from "../../src/server/env.js";
 import {
   enforceRateLimit,
   readJsonBody,
   requireMethod,
   type ApiRequest,
   type ApiResponse,
-} from "../../src/server/http";
-import { getLeadStore } from "../../src/server/store";
-import { analyticsEventSchema, stripEventProperties } from "../../src/server/validation";
+} from "../../src/server/http.js";
+import { getLeadStore } from "../../src/server/store/index.js";
+import { analyticsEventSchema, stripEventProperties } from "../../src/server/validation.js";
 
 /**
  * POST /api/audit/event

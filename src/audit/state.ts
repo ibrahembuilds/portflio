@@ -139,6 +139,10 @@ export const isComplete = (answers: Answers): boolean =>
   QUESTIONS.every((question) => {
     if (!question.required) return true;
     const value = answers[question.id];
+    // A multichoice question can be answered with the free-text "other" alone.
+    if (question.type === "multichoice") {
+      return (Array.isArray(value) && value.length > 0) || Boolean(String(answers[`${question.id}_other`] ?? "").trim());
+    }
     if (Array.isArray(value)) return value.length > 0;
     const text = String(value ?? "").trim();
     return text.length >= (question.minLength ?? 1);

@@ -2,7 +2,7 @@ import http from "node:http";
 import https from "node:https";
 import dns from "node:dns";
 import type { LookupFunction } from "node:net";
-import { assertSafeUrl, BlockedUrlError, isBlockedAddress, normaliseWebsiteInput } from "./ssrf";
+import { assertSafeUrl, BlockedUrlError, isBlockedAddress, normaliseWebsiteInput } from "./ssrf.js";
 
 export type WebsiteContext = {
   requestedUrl: string;

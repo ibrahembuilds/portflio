@@ -7,7 +7,7 @@ import {
   ROLES,
   VALUE_BANDS,
   WEEKLY_FREQUENCY,
-} from "../config/assessment";
+} from "../config/assessment.js";
 
 /**
  * Server-side validation. The client validates too, for a better experience,
@@ -136,7 +136,7 @@ export const analyticsEventSchema = z.object({
   ]),
   attribution: attributionSchema.optional(),
   /** Low-cardinality, non-identifying properties only. Enforced below. */
-  properties: z.record(z.union([z.string().max(60), z.number(), z.boolean()])).optional().default({}),
+  properties: z.record(z.string(), z.union([z.string().max(60), z.number(), z.boolean()])).optional().default({}),
 });
 
 export type AnalyticsEventInput = z.infer<typeof analyticsEventSchema>;

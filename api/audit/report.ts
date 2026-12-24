@@ -5,9 +5,10 @@ import {
   HttpError,
   type ApiRequest,
   type ApiResponse,
-} from "../../src/server/http";
-import { getLeadStore } from "../../src/server/store";
-import { buildNextAction } from "../../src/server/submitLead";
+} from "../../src/server/http.js";
+import { assessReadiness } from "../../src/server/qualification.js";
+import { getLeadStore } from "../../src/server/store/index.js";
+import { buildNextAction } from "../../src/server/submitLead.js";
 
 /**
  * GET /api/audit/report?id=<lead id>&t=<access token>
@@ -37,7 +38,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       report_status: lead.report_status,
       company_name: lead.company,
       first_name: lead.name,
-      next_action: buildNextAction(lead.fit_status),
+      // Readiness is derived from the stored answers so a reopened report makes
+      // the same ask as the first viewing did.
+      next_action: buildNextAction(lead.fit_status, assessReadiness(lead.assessment_answers_json)),
       created_at: lead.created_at,
     });
   } catch (error) {

@@ -20,7 +20,7 @@ export type LeadResponse = {
   report: SystemsReport;
   report_status: string;
   next_action: NextAction;
-  delivery: { persisted: boolean; emailed: boolean; pdf: boolean };
+  delivery: { persisted: boolean; notified: boolean; emailed: boolean; pdf: boolean; retrievable: boolean };
 };
 
 export type ApiFailure = { ok: false; status: number; code: string; message: string; details?: Record<string, string> };

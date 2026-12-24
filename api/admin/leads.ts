@@ -1,4 +1,4 @@
-import { env } from "../../src/server/env";
+import { env } from "../../src/server/env.js";
 import {
   bearerMatches,
   requireMethod,
@@ -7,9 +7,9 @@ import {
   HttpError,
   type ApiRequest,
   type ApiResponse,
-} from "../../src/server/http";
-import { getLeadStore } from "../../src/server/store";
-import type { LeadRecord } from "../../src/server/store/types";
+} from "../../src/server/http.js";
+import { getLeadStore } from "../../src/server/store/index.js";
+import type { LeadRecord } from "../../src/server/store/types.js";
 
 /**
  * GET /api/admin/leads?format=json|csv&limit=&offset=

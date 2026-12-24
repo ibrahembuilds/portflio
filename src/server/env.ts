@@ -16,8 +16,8 @@ const readNumber = (name: string, fallback: number): number => {
 
 export const env = {
   /* Database ------------------------------------------------------------- */
-  /** Vercel Postgres exposes POSTGRES_URL; DATABASE_URL is accepted as a
-   *  fallback so the same code runs against any Postgres. */
+  /** A Neon connection string: the store uses Neon's HTTP driver, so another
+   *  Postgres host will not work. Vercel's Neon integration sets these names. */
   get databaseUrl() {
     return read("POSTGRES_URL") || read("DATABASE_URL");
   },
@@ -75,8 +75,13 @@ export const env = {
   get turnstileSecret() {
     return read("TURNSTILE_SECRET_KEY");
   },
+  get turnstileSiteKey() {
+    return read("TURNSTILE_SITE_KEY");
+  },
+  /** Both halves are required. A secret with no site key would reject every
+   *  visitor, because the page would have no widget to get a token from. */
   get hasTurnstile() {
-    return this.turnstileSecret.length > 0;
+    return this.turnstileSecret.length > 0 && this.turnstileSiteKey.length > 0;
   },
 
   /* Admin ---------------------------------------------------------------- */
@@ -101,6 +106,10 @@ export const env = {
   },
   get auditSiteUrl() {
     return read("TEARDOWN_PUBLIC_AUDIT_URL") || "https://ibrahemahmed.com/audit";
+  },
+  /** True on Vercel, where instances do not share memory. */
+  get isServerless() {
+    return read("VERCEL") !== "" || read("VERCEL_ENV") !== "";
   },
   get isProduction() {
     return read("VERCEL_ENV") === "production" || read("NODE_ENV") === "production";

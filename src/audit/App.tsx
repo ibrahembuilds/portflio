@@ -4,12 +4,14 @@ import { BUSINESS_SECTION_END, PROCESS_SECTION_END, QUESTIONS } from "../config/
 import { CONTACT_EMAIL, PRIVACY_POLICY_VERSION, SITE_URL } from "../config/site";
 import type { SystemsReport } from "../server/report/schema";
 import {
+  fetchConfig,
   fetchPreview,
   fetchStoredReport,
   lookupWebsite,
   pdfUrl,
   submitLead,
   track,
+  type LeadResponse,
   type NextAction,
   type PreviewFinding,
   type WebsiteContext,
@@ -203,6 +205,22 @@ type ReportState = {
 
 const OTHER_TOOL_KEY = "current_tools_other";
 
+/**
+ * What to tell the visitor about delivery. It only promises a follow-up when
+ * the enquiry actually reached somewhere it can be followed up from.
+ */
+const deliveryNotice = ({ persisted, notified, emailed, retrievable }: LeadResponse["delivery"]): string | null => {
+  const reached = persisted || notified;
+
+  if (!reached) {
+    return `${emailed ? "I emailed you a copy, but your" : "Your"} answers didn't reach me, so I can't follow up on them. If you'd like me to see this, email ${CONTACT_EMAIL}.${emailed ? "" : " Save a copy of the report before you close the page."}`;
+  }
+  if (!emailed) {
+    return `I couldn't get the email out just now — the report is right here. ${retrievable ? "You can download the PDF." : "Save a copy before you close the page."} I'll follow up by hand.`;
+  }
+  return null;
+};
+
 const App = () => {
   const [state, setState] = useState<SavedState>(() => createInitialState());
   const [hydrated, setHydrated] = useState(false);
@@ -215,7 +233,12 @@ const App = () => {
   const [reportState, setReportState] = useState<ReportState | null>(null);
   const [loadingReport, setLoadingReport] = useState(false);
 
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
   const websiteContext = useRef<WebsiteContext | null>(null);
+  /** Opening a report from a link must not overwrite a draft saved here. */
+  const viewingSharedLink = useRef(false);
   /** The preview is fetched once per visit to the preview screen. */
   const previewRequested = useRef(false);
   const mainRef = useRef<HTMLElement>(null);
@@ -225,59 +248,41 @@ const App = () => {
 
   /* Restore ------------------------------------------------------------- */
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const reportId = params.get("report");
-    const reportToken = params.get("t");
-
-    if (reportId && reportToken) {
-      setLoadingReport(true);
-      void fetchStoredReport(reportId, reportToken).then((result) => {
-        setLoadingReport(false);
-        if (!result.ok) {
-          setError("That report link is no longer valid. You're welcome to run the assessment again.");
-          setHydrated(true);
-          return;
+    const openReport = (id: string, token: string) =>
+      fetchStoredReport(id, token).then((result) => {
+        if (result.ok) {
+          setReportState({
+            report: result.data.report,
+            companyName: result.data.company_name,
+            firstName: result.data.first_name,
+            generatedAt: result.data.created_at,
+            nextAction: result.data.next_action,
+            leadId: result.data.lead_id,
+            accessToken: token,
+            notice: null,
+          });
         }
-        setReportState({
-          report: result.data.report,
-          companyName: result.data.company_name,
-          firstName: result.data.first_name,
-          generatedAt: result.data.created_at,
-          nextAction: result.data.next_action,
-          leadId: result.data.lead_id,
-          accessToken: reportToken,
-          notice: null,
-        });
-        setState((current) => ({ ...current, stage: "report" }));
-        setHydrated(true);
+        return result;
       });
-      return;
-    }
 
-    const saved = loadState();
-    if (saved) {
+    const restoreSaved = async () => {
+      const saved = loadState();
+      if (!saved) return;
+
       if (saved.report) {
         setLoadingReport(true);
-        void fetchStoredReport(saved.report.leadId, saved.report.accessToken).then((result) => {
-          setLoadingReport(false);
-          if (result.ok) {
-            setReportState({
-              report: result.data.report,
-              companyName: result.data.company_name,
-              firstName: result.data.first_name,
-              generatedAt: result.data.created_at,
-              nextAction: result.data.next_action,
-              leadId: result.data.lead_id,
-              accessToken: saved.report?.accessToken ?? "",
-              notice: null,
-            });
-            setState({ ...saved, stage: "report" });
-          } else {
-            setState({ ...saved, stage: "landing", report: undefined });
-            setResumable(true);
-          }
-          setHydrated(true);
-        });
+        const result = await openReport(saved.report.leadId, saved.report.accessToken);
+        setLoadingReport(false);
+        if (result.ok) {
+          setState({ ...saved, stage: "report" });
+          return;
+        }
+        // Forget the report only when the server says it is gone. A dropped
+        // connection must not erase the way back to it.
+        const gone = result.status === 404;
+        if (!gone) setError("I couldn't load your saved report just now. Reload the page to try again.");
+        setState({ ...saved, stage: "landing", report: gone ? undefined : saved.report });
+        setResumable(Object.keys(saved.answers).length > 0);
         return;
       }
 
@@ -286,15 +291,48 @@ const App = () => {
       // no explanation.
       setState({ ...saved, stage: "landing" });
       setResumable(Object.keys(saved.answers).length > 0);
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const reportId = params.get("report");
+    const reportToken = params.get("t");
+
+    if (reportId && reportToken) {
+      viewingSharedLink.current = true;
+      setLoadingReport(true);
+      void openReport(reportId, reportToken).then(async (result) => {
+        setLoadingReport(false);
+        if (result.ok) {
+          setState((current) => ({ ...current, stage: "report" }));
+        } else {
+          viewingSharedLink.current = false;
+          await restoreSaved();
+          setError(
+            result.status === 404
+              ? "That report link is no longer valid. You're welcome to run the assessment again."
+              : "I couldn't load that report just now. Reload the page to try again.",
+          );
+        }
+        setHydrated(true);
+      });
+      return;
     }
-    setHydrated(true);
+
+    void restoreSaved().then(() => setHydrated(true));
   }, []);
 
   /* Autosave ------------------------------------------------------------ */
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || viewingSharedLink.current) return;
     saveState(state);
   }, [state, hydrated]);
+
+  /* Bot protection ------------------------------------------------------ */
+  useEffect(() => {
+    void fetchConfig().then((result) => {
+      if (result.ok) setTurnstileSiteKey(result.data.turnstile_site_key ?? "");
+    });
+  }, []);
 
   /* Move focus to the new screen so a keyboard user follows the flow. ---- */
   useEffect(() => {
@@ -427,7 +465,17 @@ const App = () => {
 
   /* Submit -------------------------------------------------------------- */
   const handleSubmit = useCallback(
-    async ({ firstName, email, marketingConsent }: { firstName: string; email: string; marketingConsent: boolean }) => {
+    async ({
+      firstName,
+      email,
+      marketingConsent,
+      turnstileToken,
+    }: {
+      firstName: string;
+      email: string;
+      marketingConsent: boolean;
+      turnstileToken: string;
+    }) => {
       setSubmitting(true);
       setError(null);
       setFieldErrors({});
@@ -444,6 +492,7 @@ const App = () => {
         consent: { marketing_consent: marketingConsent, privacy_policy_version: PRIVACY_POLICY_VERSION },
         attribution: state.attribution,
         website_context: websiteContext.current,
+        turnstile_token: turnstileToken,
       });
 
       setSubmitting(false);
@@ -451,6 +500,7 @@ const App = () => {
       if (!result.ok) {
         setError(result.message);
         setFieldErrors(result.details ?? {});
+        setAttempt((current) => current + 1);
         return;
       }
 
@@ -464,17 +514,15 @@ const App = () => {
         firstName,
         generatedAt: new Date().toISOString(),
         nextAction: data.next_action,
-        leadId: data.lead_id,
+        leadId: data.delivery.retrievable ? data.lead_id : "",
         accessToken: data.access_token,
-        notice: data.delivery.emailed
-          ? null
-          : "I couldn't get the email out just now — the report is right here, and you can download the PDF. I'll follow up by hand.",
+        notice: deliveryNotice(data.delivery),
       });
 
       setState((current) => ({
         ...current,
         stage: "report",
-        report: data.lead_id ? { leadId: data.lead_id, accessToken: data.access_token } : undefined,
+        report: data.delivery.retrievable ? { leadId: data.lead_id, accessToken: data.access_token } : undefined,
       }));
     },
     [answers, state.attribution, state.sessionId, submissionAnswers],
@@ -519,11 +567,14 @@ const App = () => {
                 const fresh = createInitialState();
                 setState({ ...fresh, stage: "questions" });
                 setPreview([]);
+                previewRequested.current = false;
+                // The new session id, so this event joins the rest of the funnel.
+                track("audit_started", fresh.sessionId, fresh.attribution, {});
               } else {
                 setStage("questions");
+                track("audit_started", state.sessionId, state.attribution, {});
               }
               setError(null);
-              track("audit_started", state.sessionId, state.attribution, {});
             }}
           />
         </main>
@@ -628,6 +679,8 @@ const App = () => {
             submitting={submitting}
             error={error}
             fieldErrors={fieldErrors}
+            turnstileSiteKey={turnstileSiteKey}
+            attempt={attempt}
             onSubmit={handleSubmit}
             onBack={() => setStage("preview")}
           />

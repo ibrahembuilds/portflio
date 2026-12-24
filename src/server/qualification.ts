@@ -1,4 +1,4 @@
-import type { AssessmentAnswers } from "./validation";
+import type { AssessmentAnswers } from "./validation.js";
 
 /**
  * Internal fit assessment. This is never shown to a prospect as a score, a

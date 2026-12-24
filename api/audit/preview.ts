@@ -1,4 +1,4 @@
-import { env } from "../../src/server/env";
+import { env } from "../../src/server/env.js";
 import {
   enforceRateLimit,
   readJsonBody,
@@ -8,9 +8,9 @@ import {
   HttpError,
   type ApiRequest,
   type ApiResponse,
-} from "../../src/server/http";
-import { buildPreview } from "../../src/server/report/heuristics";
-import { assessmentAnswersSchema, toFieldErrors } from "../../src/server/validation";
+} from "../../src/server/http.js";
+import { buildPreview } from "../../src/server/report/heuristics.js";
+import { assessmentAnswersSchema, toFieldErrors } from "../../src/server/validation.js";
 
 /**
  * POST /api/audit/preview

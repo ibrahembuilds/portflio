@@ -1,8 +1,9 @@
-import { env } from "./env";
+import { env } from "./env.js";
 
 /**
- * Cloudflare Turnstile verification. Optional: when no secret is configured the
- * check is skipped, so the funnel works before bot protection is switched on.
+ * Cloudflare Turnstile verification. Optional: unless both the secret and the
+ * site key are configured the check is skipped, so the funnel works before bot
+ * protection is switched on.
  * Rate limiting and server-side validation still apply either way.
  */
 

@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { env } from "./env";
-import { getLeadStore } from "./store";
+import { env } from "./env.js";
+import { getLeadStore } from "./store/index.js";
 
 /**
  * Request and response helpers written against Node's own IncomingMessage and
@@ -49,7 +49,16 @@ export const sendError = (res: ApiResponse, error: unknown) => {
  * case the stream is consumed and `req.body` is used instead.
  */
 export const readJsonBody = async (req: ApiRequest): Promise<unknown> => {
+  // Checked first: Vercel parses the body before the handler runs, with a far
+  // higher limit than ours, so the streaming cap below never sees it.
+  const declared = Number(req.headers["content-length"] ?? 0);
+  if (declared > MAX_BODY_BYTES) throw new HttpError(413, "payload_too_large", "That request was too large.");
+
   if (req.body !== undefined && req.body !== null) {
+    // A chunked request declares no length, so measure what was parsed.
+    const size = Buffer.byteLength(typeof req.body === "string" ? req.body : JSON.stringify(req.body));
+    if (size > MAX_BODY_BYTES) throw new HttpError(413, "payload_too_large", "That request was too large.");
+
     if (typeof req.body === "string") {
       try {
         return JSON.parse(req.body);
@@ -59,9 +68,6 @@ export const readJsonBody = async (req: ApiRequest): Promise<unknown> => {
     }
     return req.body;
   }
-
-  const declared = Number(req.headers["content-length"] ?? 0);
-  if (declared > MAX_BODY_BYTES) throw new HttpError(413, "payload_too_large", "That request was too large.");
 
   const chunks: Buffer[] = [];
   let total = 0;

@@ -5,10 +5,10 @@ import {
   WEEKLY_FREQUENCY,
   countryLabel,
   EMPLOYEE_RANGES,
-} from "../../config/assessment";
-import type { AssessmentAnswers } from "../validation";
-import type { SystemsReport, ReportPriority } from "./schema";
-import { NOT_ENOUGH_INFORMATION } from "./schema";
+} from "../../config/assessment.js";
+import type { AssessmentAnswers } from "../validation.js";
+import type { SystemsReport, ReportPriority } from "./schema.js";
+import { NOT_ENOUGH_INFORMATION } from "./schema.js";
 
 /**
  * Deterministic analysis of the prospect's own answers.

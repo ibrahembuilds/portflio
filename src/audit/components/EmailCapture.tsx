@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { PRIVACY_POLICY_VERSION, SITE_URL } from "../../config/site";
+import Turnstile from "./Turnstile";
 
 /**
  * Email capture, shown only after the questions are done and the preview has
@@ -16,11 +17,25 @@ type Props = {
   submitting: boolean;
   error: string | null;
   fieldErrors: Record<string, string>;
-  onSubmit: (values: { firstName: string; email: string; marketingConsent: boolean }) => void;
+  /** Empty when bot protection is switched off. */
+  turnstileSiteKey: string;
+  /** Bumped after a failed send, because a Turnstile token only works once. */
+  attempt: number;
+  onSubmit: (values: { firstName: string; email: string; marketingConsent: boolean; turnstileToken: string }) => void;
   onBack: () => void;
 };
 
-const EmailCapture = ({ defaultFirstName, submitting, error, fieldErrors, onSubmit, onBack }: Props) => {
+const EmailCapture = ({
+  defaultFirstName,
+  submitting,
+  error,
+  fieldErrors,
+  turnstileSiteKey,
+  attempt,
+  onSubmit,
+  onBack,
+}: Props) => {
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [firstName, setFirstName] = useState(defaultFirstName);
   const [email, setEmail] = useState("");
   const [marketingConsent, setMarketingConsent] = useState(false);
@@ -28,7 +43,11 @@ const EmailCapture = ({ defaultFirstName, submitting, error, fieldErrors, onSubm
   const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => nameRef.current?.focus({ preventScroll: true }), 40);
+    const timer = window.setTimeout(() => {
+      // Never take the cursor from someone who has already moved into the form.
+      const input = nameRef.current;
+      if (input && !input.form?.contains(document.activeElement)) input.focus({ preventScroll: true });
+    }, 40);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -40,10 +59,14 @@ const EmailCapture = ({ defaultFirstName, submitting, error, fieldErrors, onSubm
     event.preventDefault();
     setTouched(true);
     if (!nameValid || !emailLooksValid) return;
-    onSubmit({ firstName: firstName.trim(), email: email.trim(), marketingConsent });
+    if (turnstileSiteKey && !turnstileToken) return;
+    onSubmit({ firstName: firstName.trim(), email: email.trim(), marketingConsent, turnstileToken });
   };
 
-  const message = error ?? localError ?? fieldErrors.email ?? fieldErrors.first_name ?? null;
+  const checkPending =
+    touched && turnstileSiteKey && !turnstileToken ? "Please wait for the automated check to finish." : null;
+
+  const message = error ?? localError ?? checkPending ?? fieldErrors.email ?? fieldErrors.first_name ?? null;
 
   return (
     <form onSubmit={handleSubmit} noValidate>
@@ -111,6 +134,8 @@ const EmailCapture = ({ defaultFirstName, submitting, error, fieldErrors, onSubm
           <span className="mt-1 block text-[13px]">Optional. Unsubscribe any time.</span>
         </span>
       </label>
+
+      {turnstileSiteKey && <Turnstile key={attempt} siteKey={turnstileSiteKey} onToken={setTurnstileToken} />}
 
       <div aria-live="polite" className="min-h-[1.5rem]">
         {message && <p className="mt-3 text-[14px] font-medium text-[var(--primary-strong)]">{message}</p>}

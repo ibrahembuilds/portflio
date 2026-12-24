@@ -13,9 +13,9 @@ export default defineConfig({
   build: {
     // Three independent apps: the marketing site (prerendered to static HTML
     // per route), the Systems Teardown assessment, and the private lead view.
-    // Separate Rollup inputs stop a marketing-page visitor from ever
+    // Separate build inputs stop a marketing-page visitor from ever
     // downloading the assessment, or a prospect the admin screen.
-    rollupOptions: {
+    rolldownOptions: {
       input: {
         main: path.resolve(root, "index.html"),
         audit: path.resolve(root, "audit/index.html"),

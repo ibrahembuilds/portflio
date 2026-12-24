@@ -7,20 +7,20 @@ import {
   ROLES,
   VALUE_BANDS,
   WEEKLY_FREQUENCY,
-} from "../config/assessment";
-import { env } from "./env";
-import { getEmailProvider, type EmailProvider } from "./email/provider";
-import { leadNotificationEmail, reportEmail } from "./email/messages";
-import { newAccessToken, reportUrlFor } from "./http";
-import { pdfFilename, renderReportPdf } from "./pdf/render";
-import { assessFit, assessReadiness, type FitStatus, type Readiness } from "./qualification";
-import { generateReport, type ReportStatus } from "./report/generate";
-import { toolLabels } from "./report/heuristics";
-import type { SystemsReport } from "./report/schema";
-import { getLeadStore } from "./store";
-import type { LeadStore } from "./store/types";
-import type { WebsiteContext } from "./website/fetchContext";
-import type { LeadSubmission } from "./validation";
+} from "../config/assessment.js";
+import { env } from "./env.js";
+import { getEmailProvider, type EmailProvider } from "./email/provider.js";
+import { leadNotificationEmail, reportEmail } from "./email/messages.js";
+import { newAccessToken, reportUrlFor } from "./http.js";
+import { pdfFilename, renderReportPdf } from "./pdf/render.js";
+import { assessFit, assessReadiness, type FitStatus, type Readiness } from "./qualification.js";
+import { generateReport, type ReportStatus } from "./report/generate.js";
+import { toolLabels } from "./report/heuristics.js";
+import type { SystemsReport } from "./report/schema.js";
+import { getLeadStore } from "./store/index.js";
+import type { LeadStore } from "./store/types.js";
+import type { WebsiteContext } from "./website/fetchContext.js";
+import type { LeadSubmission } from "./validation.js";
 
 /**
  * The submit pipeline, kept out of the HTTP handler so each failure mode can be
@@ -46,7 +46,15 @@ export type SubmitOutcome = {
   readiness: Readiness;
   nextAction: NextAction;
   /** Surfaced to the client only so it can show an honest fallback message. */
-  delivery: { persisted: boolean; emailed: boolean; pdf: boolean };
+  delivery: {
+    persisted: boolean;
+    /** The internal lead notification was accepted by the email provider. */
+    notified: boolean;
+    emailed: boolean;
+    pdf: boolean;
+    /** The report link and the PDF download will work later. */
+    retrievable: boolean;
+  };
 };
 
 const CONTACT_EMAIL = "hello@ibrahemahmed.com";
@@ -166,8 +174,6 @@ export const submitLead = async (
     console.error("[submit] failed to persist lead", error);
   }
 
-  const reportUrl = leadId ? reportUrlFor(leadId, accessToken) : `${env.auditSiteUrl}/`;
-
   /* 2. Report. A provider outage produces the deterministic report, not an
         error page. ---------------------------------------------------------- */
   const generated = await generateReport(submission.answers, websiteContext);
@@ -175,17 +181,24 @@ export const submitLead = async (
     console.warn(`[submit] model output rejected: ${generated.rejections.join(" | ")}`);
   }
 
+  let reportStored = false;
   if (leadId) {
     try {
       await store.updateLead(leadId, {
         report_json: generated.report,
         report_status: generated.status,
-        report_pdf_url: reportUrl,
+        report_pdf_url: reportUrlFor(leadId, accessToken),
       });
+      reportStored = true;
     } catch (error) {
       console.error("[submit] failed to store report", error);
     }
   }
+
+  // A link is only worth handing out if a later request can find the report. A
+  // process-local store manages that locally, but not across Vercel instances.
+  const retrievable = reportStored && (persisted || !env.isServerless);
+  const reportUrl = retrievable ? reportUrlFor(leadId, accessToken) : `${env.auditSiteUrl}/`;
 
   /* 3. PDF, then email. Neither can fail the request. --------------------- */
   let pdf: Buffer | undefined;
@@ -204,6 +217,7 @@ export const submitLead = async (
   }
 
   let emailed = false;
+  let notified = false;
   if (emailProvider.available) {
     const result = await emailProvider.send(
       reportEmail({
@@ -211,7 +225,7 @@ export const submitLead = async (
         firstName: submission.first_name,
         companyName: submission.answers.company_name,
         report: generated.report,
-        reportUrl,
+        reportUrl: retrievable ? reportUrl : null,
         pdf,
         pdfFilename: pdf ? pdfFilename(submission.answers.company_name) : undefined,
       }),
@@ -228,11 +242,12 @@ export const submitLead = async (
         companyName: submission.answers.company_name,
         fitStatus: fit.status,
         readiness,
-        reportUrl,
+        reportUrl: retrievable ? reportUrl : null,
         answersSummary: answersSummary(submission),
         persisted,
       }),
     );
+    notified = notification.ok;
     if (!notification.ok) console.error(`[submit] lead notification failed: ${notification.reason}`);
   }
 
@@ -246,9 +261,9 @@ export const submitLead = async (
     }
   }
 
-  if (!persisted && !emailed) {
-    // Both records failed. Log the whole lead so it is at least recoverable
-    // from the platform's logs rather than lost outright.
+  if (!persisted && !notified) {
+    // Neither record reached the owner. Log the whole lead so it is at least
+    // recoverable from the platform's logs rather than lost outright.
     console.error(`[submit] LEAD NOT PERSISTED AND NOT EMAILED:\n${answersSummary(submission)}\n${submission.email}`);
   }
 
@@ -261,6 +276,6 @@ export const submitLead = async (
     fitStatus: fit.status,
     readiness,
     nextAction: buildNextAction(fit.status, readiness),
-    delivery: { persisted, emailed, pdf: Boolean(pdf) },
+    delivery: { persisted, notified, emailed, pdf: Boolean(pdf), retrievable },
   };
 };

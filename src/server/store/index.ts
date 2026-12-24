@@ -1,7 +1,7 @@
-import { env } from "../env";
-import { MemoryLeadStore } from "./memory";
-import { PostgresLeadStore } from "./postgres";
-import type { LeadStore } from "./types";
+import { env } from "../env.js";
+import { MemoryLeadStore } from "./memory.js";
+import { PostgresLeadStore } from "./postgres.js";
+import type { LeadStore } from "./types.js";
 
 let store: LeadStore | null = null;
 
@@ -20,4 +20,4 @@ export const __setLeadStore = (next: LeadStore | null) => {
   store = next;
 };
 
-export * from "./types";
+export * from "./types.js";
