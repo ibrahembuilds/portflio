@@ -62,7 +62,7 @@ scripts/
   seo-data.mjs          Per-route titles, descriptions, JSON-LD, sitemap
   prerender.mjs         Renders each route to static HTML
   dev-server.mjs        Local server mirroring the Vercel routing
-db/migrations/          SQL to apply to Vercel Postgres
+db/migrations/          SQL to apply to the Neon database
 tests/                  Unit and integration tests
 e2e/                    Browser tests
 ```
@@ -184,7 +184,8 @@ Google decides what to index and when. Expect days to weeks, request indexing of
 
 ## Deployment
 
-1. Attach a Postgres store to the Vercel project and apply the migration:
+1. Add Neon Postgres to the Vercel project (Storage tab) and apply the migration.
+   The store uses Neon's HTTP driver, so another Postgres host will not work.
    ```bash
    psql "$POSTGRES_URL" -f db/migrations/0001_systems_teardown.sql
    ```
@@ -193,10 +194,15 @@ Google decides what to index and when. Expect days to weeks, request indexing of
    same deployment. If `TEARDOWN_PUBLIC_AUDIT_URL` is set, it must be
    `https://ibrahemahmed.com/audit` (it builds the report links in emails).
 
-The application runs with any of these unset. A missing database, model
-provider or email provider degrades one part of the flow and is recorded
-against the lead — it never loses an enquiry and never shows a prospect an
-error page.
+The application runs with any of these unset, and a prospect still gets a
+report. **With neither a database nor email configured, enquiries are lost:**
+they appear only in the function logs, which Vercel keeps briefly, and the
+report tells the visitor their answers did not arrive. Set up at least one, and
+preferably both, before sending anyone to `/audit/`.
+
+`vercel.json` sends a Content-Security-Policy that lists each inline script by
+hash. After editing an inline script in one of the HTML files, `npm test` fails
+and prints the new hash to add.
 
 ## Rules the code enforces
 

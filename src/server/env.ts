@@ -16,8 +16,8 @@ const readNumber = (name: string, fallback: number): number => {
 
 export const env = {
   /* Database ------------------------------------------------------------- */
-  /** Vercel Postgres exposes POSTGRES_URL; DATABASE_URL is accepted as a
-   *  fallback so the same code runs against any Postgres. */
+  /** A Neon connection string: the store uses Neon's HTTP driver, so another
+   *  Postgres host will not work. Vercel's Neon integration sets these names. */
   get databaseUrl() {
     return read("POSTGRES_URL") || read("DATABASE_URL");
   },
